@@ -17,5 +17,20 @@ abstract class BaseService {
     BuildContext context,
     String endPoint, {
     Map<String, String>? body,
+    String? filePath,
+    String fileField = 'attachment',
+    bool showLoading = true,
+    bool showSnackBar = true,
+  });
+
+  Future<dynamic> executeDioMultipart(
+    BuildContext context,
+    String endPoint, {
+    required Map<String, dynamic> fields,
+    List<int>? fileBytes,
+    String fileField = 'file',
+    String filename = 'upload.jpg',
+    bool showLoading = true,
+    bool showSnackBar = true,
   });
 }

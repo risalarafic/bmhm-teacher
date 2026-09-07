@@ -108,7 +108,7 @@ class _ClassRoutinePageState extends State<ClassRoutinePage> {
 
   Widget _body(RoutineBlocModel model) {
     if (model.isLoading) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.primary),
       );
     }

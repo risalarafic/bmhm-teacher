@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
 
+import 'app_themes.dart';
+
 class AppColors {
   AppColors._();
 
-  static const Color primary = Color(0xFF1B823E);
-  static const Color primaryDark = Color(0xFF067028);
-  static const Color primaryLite = Color(0xFF50AF4D);
-  static const Color loginGreen = Color(0xFF1B823E);
+  static AppThemePalette _theme = AppThemes.green;
+
+  static AppThemePalette get theme => _theme;
+
+  static void apply(AppThemePalette theme) {
+    _theme = theme;
+  }
+
+  static Color get primary => _theme.primary;
+  static Color get primaryDark => _theme.primaryDark;
+  static Color get primaryLite => _theme.primaryLite;
+  static Color get loginGreen => _theme.primary;
+  static Color get yellowSoft => _theme.accentSoft;
+
   static const Color yellow = Color(0xFFF5D76E);
-  static const Color yellowSoft = Color(0xFFFBF6E3);
   static const Color absentBg = Color(0xFFFFE4E6);
   static const Color red = Color(0xFFD64545);
   static const Color blue = Color(0xFF2E7DD2);
@@ -24,7 +35,7 @@ class AppColors {
   static const Color black = Color(0xFF292929);
 }
 
-const primaryColor = AppColors.primary;
+Color get primaryColor => AppColors.primary;
 const black = AppColors.black;
 const grey = AppColors.grey;
 const white = AppColors.white;

@@ -6,6 +6,7 @@ import '../bloc/attendance_bloc/attendance_bloc.dart';
 import '../bloc/home_bloc/home_bloc.dart';
 import '../bloc/home_bloc/home_bloc_model.dart';
 import '../bloc/homework_bloc/homework_bloc.dart';
+import '../provider/theme_provider.dart';
 import '../service/base_service.dart';
 import '../utils/common_methods.dart';
 import '../utils/constants/colors.dart';
@@ -64,6 +65,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<ThemeProvider>();
     return StreamBuilder<HomeBlocModel>(
       stream: bloc.modelStream,
       initialData: bloc.currentModel,

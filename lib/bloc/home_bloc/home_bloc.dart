@@ -11,6 +11,9 @@ import '../../screens/login_page.dart';
 import '../../screens/attendance_page.dart';
 import '../../screens/class_routine_page.dart';
 import '../../screens/form_students_page.dart';
+import '../../screens/leave_application_page.dart';
+import '../../screens/messages_page.dart';
+import '../../screens/result_page.dart';
 import '../../screens/subjects_page.dart';
 import '../../service/base_service.dart';
 import '../../utils/common_methods.dart';
@@ -145,6 +148,18 @@ class HomeBloc {
     }
     if (id == 'class_routine') {
       open(context, ClassRoutinePage.create(context));
+      return;
+    }
+    if (id == 'result') {
+      open(context, const ResultPage());
+      return;
+    }
+    if (id == 'messages') {
+      open(context, const MessagesPage());
+      return;
+    }
+    if (id == 'leave') {
+      open(context, LeaveApplicationPage.create(context));
       return;
     }
     showSnackBarMessage('Under update', context, AppColors.primary);

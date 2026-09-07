@@ -7,6 +7,7 @@ import '../utils/constants/colors.dart';
 import '../widgets/app_alert/app_alert_dialog.dart';
 import '../widgets/profile/account_menu_card.dart';
 import '../widgets/profile/profile_header_card.dart';
+import 'settings_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({
@@ -28,7 +29,7 @@ class ProfilePage extends StatelessWidget {
             children: [
               ProfileHeaderCard(model: model),
               const SizedBox(height: 22),
-              const Text(
+              Text(
                 'ACCOUNT',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -54,7 +55,7 @@ class ProfilePage extends StatelessWidget {
                   AccountMenuItem(
                     icon: Icons.settings_outlined,
                     label: 'App Settings',
-                    onTap: () => _underUpdate(context),
+                    onTap: () => open(context, const SettingsPage()),
                   ),
                   AccountMenuItem(
                     icon: Icons.info_outline_rounded,

@@ -29,7 +29,7 @@ class AttendanceSummaryRow extends StatelessWidget {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text(
+            child: Text(
               'Mark all present',
               style: TextStyle(
                 color: AppColors.primary,

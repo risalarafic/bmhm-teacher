@@ -35,7 +35,7 @@ class RoutinePeriodTile extends StatelessWidget {
             ),
             child: Text(
               '${slot.periodId}',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
@@ -59,7 +59,7 @@ class RoutinePeriodTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     slot.classLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary,
@@ -83,7 +83,7 @@ class RoutinePeriodTile extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 'Period ${slot.periodId}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,

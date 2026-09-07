@@ -33,7 +33,7 @@ class SubjectCard extends StatelessWidget {
               color: AppColors.yellowSoft,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.menu_book_rounded,
               color: AppColors.primary,
               size: 22,

@@ -4,5 +4,7 @@ const String teacherRoutine = 'teacherroutine.php';
 const String teacherSubjects = 'teachersubjects.php';
 const String formStudents = 'formstudents.php';
 const String saveAttendance = 'saveattendance.php';
+const String applyLeave = 'applyleave.php';
+const String teacherLeaves = 'teacherleaves.php';
 const String profileGet = 'profile.php';
 const String profileUpdate = 'profile.php';

@@ -6,7 +6,7 @@ class CustomElevatedButton extends StatelessWidget {
   const CustomElevatedButton({
     super.key,
     this.child,
-    this.color = AppColors.primary,
+    this.color,
     this.borderRadius = 10,
     this.height = 48,
     this.width,
@@ -14,7 +14,7 @@ class CustomElevatedButton extends StatelessWidget {
   });
 
   final Widget? child;
-  final Color color;
+  final Color? color;
   final double borderRadius;
   final double height;
   final double? width;
@@ -28,7 +28,7 @@ class CustomElevatedButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: color,
+          backgroundColor: color ?? AppColors.primary,
           foregroundColor: AppColors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius),

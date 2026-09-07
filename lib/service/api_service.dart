@@ -1,6 +1,7 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -174,28 +175,115 @@ class APIService implements BaseService {
     BuildContext context,
     String endPoint, {
     Map<String, String>? body,
+    String? filePath,
+    String fileField = 'attachment',
+    bool showLoading = true,
+    bool showSnackBar = true,
   }) async {
-    showLoaderDialog(context);
+    if (showLoading) showLoaderDialog(context);
     final header = await headers();
+    header.remove('Content-Type');
     final request = http.MultipartRequest(
       'POST',
       Uri.parse('$baseUrl$endPoint'),
     );
     request.headers.addAll(header);
     if (body != null) request.fields.addAll(body);
+    if (filePath != null && filePath.isNotEmpty) {
+      request.files.add(
+        await http.MultipartFile.fromPath(fileField, filePath),
+      );
+    }
+    debugPrint('url ${request.url} multipart $body file $filePath');
 
     try {
-      final response = await request.send();
-      if (response.statusCode == HttpStatus.ok) return true;
-      final respStr = await response.stream.bytesToString();
+      final streamed = await request.send();
+      final response = await http.Response.fromStream(streamed);
+      debugPrint('response status ${response.statusCode}');
+      debugPrint(response.body, wrapWidth: 800);
       if (!context.mounted) return null;
-      _handleError(respStr, context, true, response.statusCode);
-      return null;
+      return _returnResponse(
+        response,
+        context,
+        Method.post,
+        showSnackBar,
+      );
     } catch (e) {
       debugPrint('ERROR $e');
+      if (context.mounted && showSnackBar) {
+        showSnackBarMessage(
+          e.toString().replaceFirst('Exception: ', ''),
+          context,
+          AppColors.red,
+        );
+      }
       return null;
     } finally {
-      if (context.mounted) hideLoader(context);
+      if (showLoading && context.mounted) hideLoader(context);
+    }
+  }
+
+  @override
+  Future<dynamic> executeDioMultipart(
+    BuildContext context,
+    String endPoint, {
+    required Map<String, dynamic> fields,
+    List<int>? fileBytes,
+    String fileField = 'file',
+    String filename = 'upload.jpg',
+    bool showLoading = true,
+    bool showSnackBar = true,
+  }) async {
+    if (showLoading) showLoaderDialog(context);
+    final header = await headers();
+    header.remove('Content-Type');
+
+    final payload = Map<String, dynamic>.from(fields);
+    if (fileBytes != null && fileBytes.isNotEmpty) {
+      payload[fileField] = MultipartFile.fromBytes(
+        Uint8List.fromList(fileBytes),
+        filename: filename,
+      );
+    }
+    final formData = FormData.fromMap(payload);
+    debugPrint(
+      'url $baseUrl$endPoint dio multipart $fields file=$filename bytes=${fileBytes?.length ?? 0}',
+    );
+
+    try {
+      final dio = Dio();
+      final response = await dio.post<dynamic>(
+        '$baseUrl$endPoint',
+        data: formData,
+        options: Options(
+          headers: header,
+          validateStatus: (status) => status != null && status < 600,
+        ),
+      );
+      final raw = response.data is String
+          ? response.data as String
+          : jsonEncode(response.data);
+      debugPrint('response status ${response.statusCode}');
+      debugPrint(raw, wrapWidth: 800);
+      if (!context.mounted) return null;
+      return _returnResponse(
+        http.Response(raw, response.statusCode ?? 500),
+        context,
+        Method.post,
+        showSnackBar,
+      );
+    } catch (e) {
+      debugPrint('ERROR $e');
+      if (context.mounted && showSnackBar) {
+        showSnackBarMessage(
+          e.toString().replaceFirst('Exception: ', ''),
+          context,
+          AppColors.red,
+        );
+      }
+      return null;
+    } finally {
+      if (showLoading && context.mounted) hideLoader(context);
     }
   }
 }

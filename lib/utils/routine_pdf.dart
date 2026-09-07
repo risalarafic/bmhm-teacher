@@ -82,9 +82,10 @@ Future<Uint8List> buildClassRoutinePdf({
               pw.Table(
                 border: pw.TableBorder.all(color: border, width: 0.6),
                 columnWidths: const {
-                  0: pw.FlexColumnWidth(0.7),
-                  1: pw.FlexColumnWidth(1.6),
-                  2: pw.FlexColumnWidth(2.4),
+                  0: pw.FlexColumnWidth(0.5),
+                  1: pw.FlexColumnWidth(1.5),
+                  2: pw.FlexColumnWidth(2.2),
+                  3: pw.FlexColumnWidth(1.4),
                 },
                 children: [
                   pw.TableRow(
@@ -95,6 +96,7 @@ Future<Uint8List> buildClassRoutinePdf({
                       _cell('P', bold: true),
                       _cell('Time', bold: true),
                       _cell('Subject', bold: true),
+                      _cell('Grade / Section', bold: true),
                     ],
                   ),
                   ...periodIds.asMap().entries.map((entry) {
@@ -107,11 +109,6 @@ Future<Uint8List> buildClassRoutinePdf({
                       weekday: day,
                       periodId: periodId,
                     );
-                    final subjectText = subject.isEmpty
-                        ? '—'
-                        : (classLabel.isEmpty
-                            ? subject
-                            : '$subject\n$classLabel');
                     return pw.TableRow(
                       decoration: pw.BoxDecoration(
                         color: entry.key.isOdd ? altRow : PdfColors.white,
@@ -119,7 +116,8 @@ Future<Uint8List> buildClassRoutinePdf({
                       children: [
                         _cell('$periodId', bold: true),
                         _cell(routine.timeRangeFor(periodId)),
-                        _cell(subjectText),
+                        _cell(subject.isEmpty ? '-' : subject),
+                        _cell(classLabel.isEmpty ? '-' : classLabel),
                       ],
                     );
                   }),

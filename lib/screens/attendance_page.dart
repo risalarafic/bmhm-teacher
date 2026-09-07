@@ -78,7 +78,7 @@ class _AttendancePageState extends State<AttendancePage> {
             ),
             if (model.hasSelection) ...[
               if (model.isLoading)
-                const Expanded(
+                Expanded(
                   child: Center(
                     child: CircularProgressIndicator(color: AppColors.primary),
                   ),

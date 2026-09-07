@@ -9,9 +9,11 @@ import 'l10n/l10n.dart';
 import 'provider/locale_provider.dart';
 import 'provider/map_provider.dart';
 import 'provider/profile_provider.dart';
+import 'provider/theme_provider.dart';
 import 'screens/splash_page.dart';
 import 'service/api_service.dart';
 import 'service/base_service.dart';
+import 'utils/constants/app_themes.dart';
 import 'utils/constants/colors.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -21,13 +23,16 @@ Future<void> main() async {
   await Hive.initFlutter();
   final prefs = await SharedPreferences.getInstance();
   final language = prefs.getString('language') ?? 'English';
-  runApp(MyApp(language: language));
+  final themeId = prefs.getString(ThemeProvider.prefsKey) ?? AppThemes.green.id;
+  AppColors.apply(AppThemes.byId(themeId));
+  runApp(MyApp(language: language, themeId: themeId));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.language});
+  const MyApp({super.key, this.language, this.themeId});
 
   final String? language;
+  final String? themeId;
 
   @override
   Widget build(BuildContext context) {
@@ -35,11 +40,13 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => ProfileProvider()),
         ChangeNotifierProvider(create: (_) => MapProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider(themeId: themeId)),
         ListenableProvider(create: (_) => LocaleProvider()),
         Provider<BaseService>(create: (_) => APIService()),
       ],
       builder: (context, child) {
         final provider = Provider.of<LocaleProvider>(context);
+        final themeProvider = Provider.of<ThemeProvider>(context);
         final fallback = language == 'Arabic' ? const Locale('ar') : const Locale('en');
         return MaterialApp(
           navigatorKey: navigatorKey,
@@ -53,7 +60,15 @@ class MyApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
           ],
           theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: themeProvider.palette.primary,
+            ).copyWith(primary: themeProvider.palette.primary),
+            appBarTheme: AppBarTheme(
+              backgroundColor: themeProvider.palette.primary,
+              foregroundColor: AppColors.white,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+            ),
             scaffoldBackgroundColor: AppColors.bg,
             useMaterial3: true,
           ),

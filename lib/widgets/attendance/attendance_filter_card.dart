@@ -58,7 +58,7 @@ class _LabeledBox extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.primary,
             fontSize: 13,
             fontWeight: FontWeight.w600,
@@ -87,7 +87,7 @@ class _FormClassBox extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.menu_book_rounded,
             size: 20,
             color: AppColors.primary,
@@ -128,7 +128,7 @@ class _DateBox extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.calendar_today_outlined,
             size: 18,
             color: AppColors.primary,

@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 import '../bloc/form_students_bloc/form_students_bloc.dart';
 import '../bloc/form_students_bloc/form_students_bloc_model.dart';
 import '../service/base_service.dart';
+import '../utils/common_methods.dart';
 import '../utils/constants/colors.dart';
 import '../widgets/form_students/form_student_tile.dart';
+import 'student_profile_page.dart';
 
 class FormStudentsPage extends StatefulWidget {
   const FormStudentsPage({super.key, required this.bloc});
@@ -89,7 +91,7 @@ class _FormStudentsPageState extends State<FormStudentsPage> {
 
   Widget _body(FormStudentsBlocModel model) {
     if (model.isLoading) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
@@ -115,7 +117,16 @@ class _FormStudentsPageState extends State<FormStudentsPage> {
       itemCount: model.students.length,
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
-        return FormStudentTile(student: model.students[index]);
+        return FormStudentTile(
+          student: model.students[index],
+          onTap: () => open(
+            context,
+            StudentProfilePage.fromStudent(
+              model.students[index],
+              classLabel: model.formClass,
+            ),
+          ),
+        );
       },
     );
   }

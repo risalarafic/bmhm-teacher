@@ -76,7 +76,7 @@ class _SubjectsPageState extends State<SubjectsPage> {
 
   Widget _body(SubjectsBlocModel model) {
     if (model.isLoading) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: AppColors.primary),
       );
     }

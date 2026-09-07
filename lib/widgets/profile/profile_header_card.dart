@@ -54,7 +54,7 @@ class ProfileHeaderCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'ID: ${model.teacherId}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
               color: AppColors.primary,

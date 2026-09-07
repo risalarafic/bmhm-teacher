@@ -158,7 +158,7 @@ class _LoginField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.loginGreen, width: 1.4),
+          borderSide: BorderSide(color: AppColors.loginGreen, width: 1.4),
         ),
       ),
     );

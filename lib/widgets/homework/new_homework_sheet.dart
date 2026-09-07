@@ -106,7 +106,7 @@ class _NewHomeworkSheetState extends State<_NewHomeworkSheet> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     if (selected) ...[
-                                      const Icon(
+                                      Icon(
                                         Icons.check,
                                         size: 14,
                                         color: AppColors.primary,
@@ -130,7 +130,7 @@ class _NewHomeworkSheetState extends State<_NewHomeworkSheet> {
                           }).toList(),
                         ),
                         const SizedBox(height: 18),
-                        const Text(
+                        Text(
                           'Attachment',
                           style: TextStyle(
                             color: AppColors.primary,
@@ -157,7 +157,7 @@ class _NewHomeworkSheetState extends State<_NewHomeworkSheet> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.attach_file,
                                   color: AppColors.primary,
                                   size: 20,
@@ -222,9 +222,9 @@ class _NewHomeworkSheetState extends State<_NewHomeworkSheet> {
     );
     Navigator.pop(context);
     messenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         backgroundColor: AppColors.primary,
-        content: Text('Homework published'),
+        content: const Text('Homework published'),
       ),
     );
   }
@@ -263,7 +263,7 @@ class _InputField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+          borderSide: BorderSide(color: AppColors.primary, width: 1.4),
         ),
       ),
     );

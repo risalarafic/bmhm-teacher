@@ -59,7 +59,7 @@ class AppBottomBar extends StatelessWidget {
                                 padding: const EdgeInsets.only(left: 8),
                                 child: Text(
                                   item.$2,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.primary,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w800,

@@ -72,7 +72,7 @@ class _NewNoticeSheetState extends State<_NewNoticeSheet> {
                   decoration: _decoration('Details'),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Attachment',
                   style: TextStyle(
                     color: AppColors.primary,
@@ -99,7 +99,7 @@ class _NewNoticeSheetState extends State<_NewNoticeSheet> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.attach_file,
                           color: AppColors.primary,
                           size: 20,
@@ -161,7 +161,7 @@ class _NewNoticeSheetState extends State<_NewNoticeSheet> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.4),
       ),
     );
   }
@@ -176,9 +176,9 @@ class _NewNoticeSheetState extends State<_NewNoticeSheet> {
     );
     Navigator.pop(context);
     messenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         backgroundColor: AppColors.primary,
-        content: Text('Notice published'),
+        content: const Text('Notice published'),
       ),
     );
   }

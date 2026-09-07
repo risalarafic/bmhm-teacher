@@ -18,7 +18,7 @@ class AppConfig {
     }
   }
 
-  static String get filesBaseUrl => 'https://bmhm-qa.org/';
+  static String get filesBaseUrl => 'https://admin.bmhm-qa.org/';
 
   static String get appToken {
     switch (env) {
