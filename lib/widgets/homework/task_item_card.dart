@@ -46,12 +46,12 @@ class TaskItemCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE7F6EC),
+                  color: AppColors.yellowSoft,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   badge,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.primary,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -72,7 +72,7 @@ class TaskItemCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             dateLabel,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.primary,
               fontSize: 13,
               fontWeight: FontWeight.w800,
