@@ -1,8 +1,8 @@
-import 'dart:io';
+import 'dart:ui' as ui;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../models/leave_application.dart';
@@ -548,16 +548,121 @@ class _ApplyLeaveSheetState extends State<ApplyLeaveSheet> {
   }
 
   Future<void> _pickAttachment() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      withData: true,
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      useRootNavigator: true,
+      isDismissible: true,
+      enableDrag: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD9DEE3),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Add attachment',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textDark,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Choose an image from camera or gallery',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.grey,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _attachmentSourceTile(
+                  icon: Icons.photo_camera_outlined,
+                  label: 'Camera',
+                  onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+                ),
+                const SizedBox(height: 8),
+                _attachmentSourceTile(
+                  icon: Icons.photo_library_outlined,
+                  label: 'Gallery',
+                  onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.single;
-    final ext = file.extension?.toLowerCase() ?? '';
-    const imageExts = {'jpg', 'jpeg', 'png', 'webp', 'heic', 'gif', 'bmp'};
-    if (!imageExts.contains(ext)) {
+    if (source == null || !mounted) return;
+
+    // Native camera/gallery will not start while the chooser sheet is
+    // still dismissing over the leave sheet.
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+
+    XFile? picked;
+    try {
+      picked = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 85,
+        requestFullMetadata: false,
+      );
+    } on PlatformException catch (e) {
       if (!mounted) return;
+      final denied = e.code == 'camera_access_denied' ||
+          e.code == 'photo_access_denied';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.red,
+          content: Text(
+            denied
+                ? 'Permission denied. Allow camera or photos in Settings.'
+                : 'Could not open ${source == ImageSource.camera ? 'camera' : 'gallery'}.',
+          ),
+        ),
+      );
+      return;
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.red,
+          content: Text(
+            'Could not open ${source == ImageSource.camera ? 'camera' : 'gallery'}. Restart the app and try again.',
+          ),
+        ),
+      );
+      return;
+    }
+    if (picked == null || !mounted) return;
+    final image = picked;
+
+    final name = image.name;
+    final ext = name.contains('.')
+        ? name.split('.').last.toLowerCase()
+        : '';
+    const imageExts = {'jpg', 'jpeg', 'png', 'webp', 'heic', 'gif', 'bmp'};
+    if (ext.isNotEmpty && !imageExts.contains(ext)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.red,
@@ -566,7 +671,9 @@ class _ApplyLeaveSheetState extends State<ApplyLeaveSheet> {
       );
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
+
+    final length = await image.length();
+    if (length > 5 * 1024 * 1024) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -576,12 +683,10 @@ class _ApplyLeaveSheetState extends State<ApplyLeaveSheet> {
       );
       return;
     }
-    var bytes = file.bytes;
-    if (bytes == null && file.path != null && file.path!.isNotEmpty) {
-      bytes = await File(file.path!).readAsBytes();
-    }
-    if (bytes == null || bytes.isEmpty) {
-      if (!mounted) return;
+
+    final bytes = await image.readAsBytes();
+    if (!mounted) return;
+    if (bytes.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.red,
@@ -590,11 +695,79 @@ class _ApplyLeaveSheetState extends State<ApplyLeaveSheet> {
       );
       return;
     }
+
+    final pngBytes = await _encodePng(bytes);
+    if (!mounted) return;
+    if (pngBytes == null || pngBytes.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.red,
+          content: const Text('Could not convert the image to PNG.'),
+        ),
+      );
+      return;
+    }
+
+    final baseName = name.contains('.')
+        ? name.substring(0, name.lastIndexOf('.'))
+        : (name.isEmpty ? 'attachment' : name);
+
     setState(() {
-      _attachmentName = file.name;
-      _attachmentPath = file.path;
-      _attachmentBytes = bytes;
+      _attachmentName = '$baseName.png';
+      _attachmentPath = image.path;
+      _attachmentBytes = pngBytes;
     });
+  }
+
+  Future<Uint8List?> _encodePng(Uint8List bytes) async {
+    try {
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      final png = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+      frame.image.dispose();
+      return png?.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Widget _attachmentSourceTile({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3F6F8),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.primary, size: 22),
+              const SizedBox(width: 12),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textDark,
+                ),
+              ),
+              const Spacer(),
+              Icon(Icons.chevron_right, color: Colors.grey.shade400),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _attachmentSection() {

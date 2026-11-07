@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../auth_service/auth_service.dart';
@@ -129,7 +130,17 @@ class APIService implements BaseService {
     Method method,
     bool showSnackBar,
   ) {
-    final responseJson = jsonDecode(body);
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) return trimmed;
+
+    dynamic responseJson;
+    try {
+      responseJson = jsonDecode(trimmed);
+    } on FormatException {
+      // applyleave.php returns a PHP dump, not JSON:
+      // string(50) "uploads/....png"
+      return trimmed;
+    }
     if (responseJson is! Map<String, dynamic>) return responseJson;
 
     final hasError = responseJson['error'] == true ||
@@ -243,11 +254,12 @@ class APIService implements BaseService {
       payload[fileField] = MultipartFile.fromBytes(
         Uint8List.fromList(fileBytes),
         filename: filename,
+        contentType: MediaType('image', 'png'),
       );
     }
     final formData = FormData.fromMap(payload);
     debugPrint(
-      'url $baseUrl$endPoint dio multipart $fields file=$filename bytes=${fileBytes?.length ?? 0}',
+      'url $baseUrl$endPoint dio multipart $fields $fileField=$filename bytes=${fileBytes?.length ?? 0}',
     );
 
     try {
@@ -257,6 +269,7 @@ class APIService implements BaseService {
         data: formData,
         options: Options(
           headers: header,
+          responseType: ResponseType.plain,
           validateStatus: (status) => status != null && status < 600,
         ),
       );

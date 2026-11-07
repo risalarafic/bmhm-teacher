@@ -93,13 +93,18 @@ class LeaveBloc {
       );
       debugPrint('applyleave body $fields bytes ${application.attachmentBytes?.length}');
 
+      final fileBytes = application.attachmentBytes;
+      if (fileBytes != null && fileBytes.isNotEmpty) {
+        fields['bytes'] = fileBytes.length.toString();
+      }
+
       final response = await service.executeDioMultipart(
         context,
         applyLeave,
         fields: fields,
-        fileBytes: application.attachmentBytes,
-        fileField: 'file',
-        filename: application.attachmentName ?? 'upload.jpg',
+        fileBytes: fileBytes,
+        fileField: 'img',
+        filename: _pngFilename(application.attachmentName),
         showLoading: true,
       );
 
@@ -121,5 +126,13 @@ class LeaveBloc {
       _updateWith(isSubmitting: false);
       return false;
     }
+  }
+
+  String _pngFilename(String? name) {
+    if (name == null || name.trim().isEmpty) return 'attachment.png';
+    final trimmed = name.trim();
+    final dot = trimmed.lastIndexOf('.');
+    final base = dot > 0 ? trimmed.substring(0, dot) : trimmed;
+    return '$base.png';
   }
 }
