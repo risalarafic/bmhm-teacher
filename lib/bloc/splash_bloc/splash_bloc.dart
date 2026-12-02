@@ -37,11 +37,6 @@ class SplashBloc {
       return;
     }
 
-    final intro = await getIntro();
-    _updateWith(
-      navigationOption: intro == null
-          ? SplashNavigationOption.intro
-          : SplashNavigationOption.signInOption,
-    );
+    _updateWith(navigationOption: SplashNavigationOption.signInOption);
   }
 }

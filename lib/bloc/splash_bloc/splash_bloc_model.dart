@@ -1,4 +1,4 @@
-enum SplashNavigationOption { signInOption, home, intro, noInfo }
+enum SplashNavigationOption { signInOption, home, noInfo }
 
 class SplashBlocModel {
   SplashBlocModel({

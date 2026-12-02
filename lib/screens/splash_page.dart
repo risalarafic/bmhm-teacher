@@ -10,7 +10,6 @@ import '../utils/common_methods.dart';
 import '../utils/constants/app_assets.dart';
 import '../utils/constants/colors.dart';
 import 'home_page.dart';
-import 'intro_page.dart';
 import 'login_page.dart';
 
 class SplashPage extends StatefulWidget {
@@ -53,8 +52,6 @@ class _SplashPageState extends State<SplashPage> {
     switch (bloc.navigationOption) {
       case SplashNavigationOption.home:
         openAsNewPage(context, HomePage.create(context));
-      case SplashNavigationOption.intro:
-        openAsNewPage(context, IntroPage.create(context));
       case SplashNavigationOption.signInOption:
       case SplashNavigationOption.noInfo:
         openAsNewPage(context, LoginPage.create(context));

@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
@@ -10,8 +12,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../auth_service/auth_service.dart';
 import '../configuration/configuration.dart';
 import '../screens/login_page.dart';
+import '../models/skilled_ai_document.dart';
 import '../utils/common_methods.dart';
 import '../utils/constants/colors.dart';
+import 'api_download.dart';
+import 'api_result.dart';
 import 'base_service.dart';
 
 class APIService implements BaseService {
@@ -178,6 +183,139 @@ class APIService implements BaseService {
     } catch (_) {}
     if (showSnackBar && context.mounted) {
       showSnackBarMessage(message, context, AppColors.red);
+    }
+  }
+
+  @override
+  Future<ApiCallResult> postJson(
+    String endPoint, {
+    Map<String, dynamic>? body,
+    Duration timeout = const Duration(seconds: 60),
+    String? baseUrl,
+    Map<String, String>? extraHeaders,
+  }) async {
+    final header = await headers();
+    header['X-Requested-With'] = 'XMLHttpRequest';
+    if (extraHeaders != null) header.addAll(extraHeaders);
+    final root = baseUrl ?? this.baseUrl;
+    final url = Uri.parse('$root$endPoint');
+    _debugApi('POST $url body ${_redactedBody(body)}');
+    final client = http.Client();
+    try {
+      final response = await client
+          .post(
+            url,
+            headers: header,
+            body: jsonEncode(body ?? const <String, dynamic>{}),
+          )
+          .timeout(timeout);
+      _debugApi('POST $url status ${response.statusCode}');
+      _debugApi(response.body);
+      return ApiCallResult.fromHttp(response.statusCode, response.body);
+    } on TimeoutException {
+      _debugApi('POST $url timed out');
+      return ApiCallResult.timeout();
+    } catch (error) {
+      _debugApi('POST $url failed $error');
+      return ApiCallResult.network();
+    } finally {
+      client.close();
+    }
+  }
+
+  @override
+  Future<ApiDownloadResult> downloadBytes(
+    String endPoint, {
+    Map<String, dynamic>? body,
+    Duration timeout = const Duration(seconds: 60),
+    String? baseUrl,
+    void Function(int received, int? total)? onProgress,
+  }) async {
+    final header = await headers();
+    header['X-Requested-With'] = 'XMLHttpRequest';
+    final root = baseUrl ?? this.baseUrl;
+    final url = Uri.parse('$root$endPoint');
+    _debugApi('POST $url download body ${_redactedBody(body)}');
+    final client = http.Client();
+    try {
+      final request = http.Request('POST', url);
+      request.headers.addAll(header);
+      request.body = jsonEncode(body ?? const <String, dynamic>{});
+      final streamed = await client.send(request).timeout(timeout);
+      final builder = BytesBuilder(copy: false);
+      var received = 0;
+      await for (final chunk in streamed.stream.timeout(timeout)) {
+        builder.add(chunk);
+        received += chunk.length;
+        onProgress?.call(received, streamed.contentLength);
+      }
+      final bytes = builder.takeBytes();
+      final contentType = streamed.headers['content-type'];
+      final filename = filenameFromContentDisposition(
+        streamed.headers['content-disposition'],
+      );
+      _debugApi(
+        'POST $url download status ${streamed.statusCode} '
+        'bytes ${bytes.length} type ${contentType ?? ''}',
+      );
+      if (streamed.statusCode < 200 || streamed.statusCode >= 300) {
+        return ApiDownloadResult(
+          statusCode: streamed.statusCode,
+          bytes: bytes,
+          filename: filename,
+          contentType: contentType,
+          error: _downloadError(streamed.statusCode, bytes),
+        );
+      }
+      return ApiDownloadResult(
+        statusCode: streamed.statusCode,
+        bytes: bytes,
+        filename: filename,
+        contentType: contentType,
+      );
+    } on TimeoutException {
+      _debugApi('POST $url download timed out');
+      return ApiDownloadResult.timeout();
+    } catch (error) {
+      _debugApi('POST $url download failed $error');
+      return ApiDownloadResult.network();
+    } finally {
+      client.close();
+    }
+  }
+
+  void _debugApi(String message) {
+    if (kDebugMode) debugPrint(message, wrapWidth: 800);
+  }
+
+  Map<String, dynamic> _redactedBody(Map<String, dynamic>? body) {
+    final copy = Map<String, dynamic>.from(body ?? const {});
+    final token = copy['auth_token'];
+    if (token is String) {
+      copy['auth_token'] = token.isEmpty ? '' : '[redacted ${token.length}]';
+    }
+    return copy;
+  }
+
+  String _downloadError(int statusCode, Uint8List bytes) {
+    try {
+      final decoded = jsonDecode(utf8.decode(bytes));
+      if (decoded is Map) {
+        final error = decoded['error'];
+        if (error is String && error.trim().isNotEmpty) return error.trim();
+      }
+    } catch (_) {}
+    switch (statusCode) {
+      case 401:
+        return 'Please sign in.';
+      case 403:
+        return 'Request origin is not allowed.';
+      case 404:
+        return 'The generated file is no longer available.';
+      case 500:
+        return 'AI service temporarily unavailable.';
+      default:
+        return 'The document could not be downloaded.';
     }
   }
 

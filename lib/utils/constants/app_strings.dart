@@ -8,3 +8,5 @@ const String applyLeave = 'applyleave.php';
 const String teacherLeaves = 'teacherleaves.php';
 const String profileGet = 'profile.php';
 const String profileUpdate = 'profile.php';
+const String aiChat = 'api/ai-chat.php';
+const String aiDocument = 'api/ai-document.php';

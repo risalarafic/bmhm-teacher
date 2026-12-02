@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../utils/common_methods.dart';
+import 'api_download.dart';
+import 'api_result.dart';
 
 abstract class BaseService {
   Future<dynamic> execute(
@@ -11,6 +13,22 @@ abstract class BaseService {
     bool showLoading = true,
     bool isSetting = false,
     bool showSnackBar = true,
+  });
+
+  Future<ApiCallResult> postJson(
+    String endPoint, {
+    Map<String, dynamic>? body,
+    Duration timeout = const Duration(seconds: 60),
+    String? baseUrl,
+    Map<String, String>? extraHeaders,
+  });
+
+  Future<ApiDownloadResult> downloadBytes(
+    String endPoint, {
+    Map<String, dynamic>? body,
+    Duration timeout = const Duration(seconds: 60),
+    String? baseUrl,
+    void Function(int received, int? total)? onProgress,
   });
 
   Future<dynamic> executeMultiPart(

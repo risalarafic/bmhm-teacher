@@ -10,6 +10,7 @@ import '../provider/theme_provider.dart';
 import '../service/base_service.dart';
 import '../utils/common_methods.dart';
 import '../utils/constants/colors.dart';
+import '../widgets/ai_chat/skilled_ai_button.dart';
 import '../widgets/app_bottom_bar/app_bottom_bar.dart';
 import '../widgets/dashboard/menu_grid.dart';
 import '../widgets/dashboard/profile_card.dart';
@@ -108,6 +109,11 @@ class _HomePageState extends State<HomePage> {
                 ProfilePage(bloc: bloc, model: model),
               ],
             ),
+            floatingActionButton: model.navigationIndex == 0
+                ? SkilledAiButton(
+                    onPressed: () => bloc.onMenuTap(context, 'skilled_ai'),
+                  )
+                : null,
             bottomNavigationBar: AppBottomBar(
               currentIndex: model.navigationIndex,
               onTap: (index) {
@@ -138,7 +144,7 @@ class _DashboardTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       child: Column(
         children: [
           DashboardProfileCard(model: model),

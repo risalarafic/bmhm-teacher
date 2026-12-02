@@ -8,13 +8,17 @@ import '../../models/home.dart';
 import '../../models/next_class.dart';
 import '../../models/user.dart';
 import '../../screens/login_page.dart';
+import '../../screens/assessment_page.dart';
 import '../../screens/attendance_page.dart';
 import '../../screens/class_routine_page.dart';
 import '../../screens/form_students_page.dart';
 import '../../screens/leave_application_page.dart';
+import '../../screens/lesson_plan_page.dart';
 import '../../screens/messages_page.dart';
 import '../../screens/result_page.dart';
 import '../../screens/subjects_page.dart';
+import '../../screens/skilled_ai_page.dart';
+import '../../screens/study_material_page.dart';
 import '../../service/base_service.dart';
 import '../../utils/common_methods.dart';
 import '../../utils/constants/app_strings.dart';
@@ -71,7 +75,9 @@ class HomeBloc {
     if (user == null) return;
     _model = _model.copyWith(
       isLoading: false,
-      teacherName: user.name?.isNotEmpty == true ? user.name : _model.teacherName,
+      teacherName: user.name?.isNotEmpty == true
+          ? user.name
+          : _model.teacherName,
       teacherRole: user.role?.isNotEmpty == true ? user.role : 'Teacher',
       teacherEmail: user.email,
       teacherId: user.displayId?.toString() ?? _model.teacherId,
@@ -85,10 +91,7 @@ class HomeBloc {
     _applyUser(user);
     _updateWith(
       isLoading: false,
-      home: Home(
-        title: 'Dashboard',
-        subtitle: 'Welcome to BMHM Teacher',
-      ),
+      home: Home(title: 'Dashboard', subtitle: 'Welcome to BMHM Teacher'),
     );
     if (!context.mounted) return;
     await loadTeacherRoutine(context);
@@ -160,6 +163,22 @@ class HomeBloc {
     }
     if (id == 'leave') {
       open(context, LeaveApplicationPage.create(context));
+      return;
+    }
+    if (id == 'lesson_plan') {
+      open(context, LessonPlanPage.create(context));
+      return;
+    }
+    if (id == 'assessment') {
+      open(context, AssessmentPage.create(context));
+      return;
+    }
+    if (id == 'study_material') {
+      open(context, StudyMaterialPage.create(context));
+      return;
+    }
+    if (id == 'skilled_ai') {
+      open(context, SkilledAiPage.create(context));
       return;
     }
     showSnackBarMessage('Under update', context, AppColors.primary);

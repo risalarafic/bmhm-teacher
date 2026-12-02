@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 enum Environment { dev, qa, uat, production }
 
 Environment env = Environment.uat;
@@ -19,6 +21,20 @@ class AppConfig {
   }
 
   static String get filesBaseUrl => 'https://admin.bmhm-qa.org/';
+
+  /// Teacher web that serves api/ai-chat.php. This is separate from [baseUrl],
+  /// which is the parent login API. Override with
+  /// --dart-define=SKILLED_AI_BASE_URL=http://host/bmhm-Teacherweb
+  static String get aiBaseUrl {
+    const override = String.fromEnvironment('SKILLED_AI_BASE_URL');
+    if (override.isNotEmpty) {
+      return override.endsWith('/') ? override : '$override/';
+    }
+    final host = defaultTargetPlatform == TargetPlatform.android
+        ? '10.0.2.2'
+        : '127.0.0.1';
+    return 'http://$host/bmhm-Teacherweb/';
+  }
 
   static String get appToken {
     switch (env) {
